@@ -1,15 +1,26 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ titulo }}{% endblock %}
+{% block title %}{{ titulo }} - Mi Negocio{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'inicio' %}">Inicio</a> / 
+    <a href="{% url 'lista_productos' %}">Productos</a> / 
+    <span>{{ titulo }}</span>
+</div>
+{% endblock %}
 
 {% block content %}
-    <div class="card">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
         <h2>{{ titulo }}</h2>
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <button type="submit" class="btn btn-success">Guardar</button>
-            <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-success">Guardar</button>
+                <a href="{% url 'lista_productos' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
         </form>
     </div>
 {% endblock %}
+
