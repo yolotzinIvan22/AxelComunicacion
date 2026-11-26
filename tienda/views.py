@@ -1,11 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CategoriaForm, ClienteForm, ProductoForm
 from .models import Categoria, Cliente, Producto
-from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
 
 
 # ---------- INICIO ----------
@@ -74,11 +73,17 @@ def eliminar_categoria(request, pk):
     )
 
 
-# ---------- PRODUCTOS (CRUD) ----------
+# ---------- PRODUCTOS (CRUD + BUSCADOR UX) ----------
 def lista_productos(request):
-    productos = Producto.objects.all()
+    query = request.GET.get("q", "")
+    if query:
+        productos = Producto.objects.filter(nombre__icontains=query)
+    else:
+        productos = Producto.objects.all()
     return render(
-        request, "tienda/productos/lista.html", {"productos": productos}
+        request,
+        "tienda/productos/lista.html",
+        {"productos": productos, "query": query},
     )
 
 
@@ -183,13 +188,9 @@ def eliminar_cliente(request, pk):
     return render(
         request, "tienda/clientes/eliminar.html", {"cliente": cliente}
     )
-from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
-from django.shortcuts import render
-
-from .models import Categoria, Cliente, Producto
 
 
+# ---------- DASHBOARD ----------
 @login_required
 def dashboard(request):
     total_categorias = Categoria.objects.count()
@@ -198,15 +199,12 @@ def dashboard(request):
     productos_activos = Producto.objects.filter(activo=True).count()
     productos_sin_stock = Producto.objects.filter(stock=0).count()
 
-    # Valor total del inventario
     valor_inventario = (
         Producto.objects.aggregate(total=Sum("precio"))["total"] or 0
     )
 
-    # Últimos 5 productos creados
     ultimos_productos = Producto.objects.order_by("-id")[:5]
 
-    # Productos por categoría
     por_categoria = (
         Categoria.objects.annotate(num_productos=Count("producto")).order_by(
             "-num_productos"
@@ -224,6 +222,3 @@ def dashboard(request):
         "por_categoria": por_categoria,
     }
     return render(request, "tienda/dashboard.html", context)
-
-
-
