@@ -561,3 +561,88 @@ width: 100%;
 .table-responsive table {
     min-width: 550px;
 }
+/* =========================================================
+   13. ESTILOS DE IMPRESIÓN (PARTE 4 - BOTÓN IMPRIMIR)
+   ========================================================= */
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .actions,
+  .btn,
+  .messages,
+  .search-bar,
+  .actions-cell,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Oculta la columna "Acciones" en las tablas que tienen botones */
+  table:has(.actions-cell) th:last-child,
+  table:has(.actions-cell) td:last-child {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 12pt;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .card, .table-responsive {
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    min-width: 100% !important;
+    box-shadow: none !important;
+    border: 1px solid #000 !important;
+    font-size: 11pt;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border: 1px solid #000 !important;
+    padding: 0.4rem !important;
+  }
+
+  th {
+    background: #f0f0f0 !important;
+    color: #000 !important;
+  }
+
+  tr, img {
+    page-break-inside: avoid;
+  }
+
+  h1 {
+    font-size: 16pt;
+    margin-bottom: 1rem;
+  }
+
+  .print-only {
+    display: block !important;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #000;
+    padding-bottom: 0.5rem;
+  }
+}
